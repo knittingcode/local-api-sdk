@@ -2,7 +2,7 @@
 
 ## Bundle
 
-`plugin.json` declares format version, stable reverse-DNS ID, SemVer package release, supported wire versions, executable path, contract path and SHA-256 of exact contract bytes. The signed target digest covers the entire archive and therefore the manifest, executable and contract. The package resolver selects the architecture-specific target before extracting it. Paths are relative to the bundle root, with slash-separated safe components. Reject dot components, symlinks, path aliases and duplicate entries. The illustrative bundle uses a fictitious executable.
+`plugin.json` declares format version, stable DNS-style ID (prefer reverse DNS for distributed plugins; a single label is valid), SemVer package release, supported wire versions, executable path, contract path and SHA-256 of exact contract bytes. The signed target digest covers the entire archive and therefore the manifest, executable and contract. The package resolver selects the architecture-specific target before extracting it. Paths are relative to the bundle root, with slash-separated safe components. Reject dot components, symlinks, path aliases and duplicate entries. The illustrative bundle uses a fictitious executable.
 
 The [manifest schema](../schemas/manifest.schema.json) validates shape; the installer also checks SemVer, normalized paths, references, signature and digest. `permissions` maps local scope names to user-facing descriptions. Engine scope identities are the pair of plugin ID and local name; core scopes live in a separate namespace. A permission declaration requests approval for use and grants no authority by itself.
 

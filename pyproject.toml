@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-api-sdk"
+version = "0.1.0"
+description = "Local API plugin worker SDK"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["local_api_sdk"]

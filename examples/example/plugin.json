@@ -1,0 +1,17 @@
+{
+  "manifestVersion": 1,
+  "pluginId": "example",
+  "release": "0.1.0",
+  "wireVersions": [
+    "1.0"
+  ],
+  "executable": "bin/example",
+  "contract": {
+    "path": "openapi.json",
+    "sha256": "cd42637ec5aab99385e7f38b230f176db4e934409df809a1492f59a08f6c7bdb"
+  },
+  "permissions": {
+    "example.read": "Use the example operations",
+    "example.events": "Receive greetings"
+  }
+}
