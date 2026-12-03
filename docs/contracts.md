@@ -1,0 +1,27 @@
+# Contract profile and SDK
+
+## Bundle
+
+`plugin.json` declares format version, stable reverse-DNS ID, SemVer package release, supported wire versions, executable path, contract path and SHA-256 of exact contract bytes. The signed target digest covers the entire archive and therefore the manifest, executable and contract. The package resolver selects the architecture-specific target before extracting it. Paths are relative to the bundle root, with slash-separated safe components. Reject dot components, symlinks, path aliases and duplicate entries. The illustrative bundle uses a fictitious executable.
+
+The [manifest schema](../schemas/manifest.schema.json) validates shape; the installer also checks SemVer, normalized paths, references, signature and digest. `permissions` maps local scope names to user-facing descriptions. Engine scope identities are the pair of plugin ID and local name; core scopes live in a separate namespace. A permission declaration requests approval for use and grants no authority by itself.
+
+## OpenAPI profile
+
+The [example](../examples/openapi.json) uses OpenAPI 3.1 with the JSON Schema Draft 2020-12 dialect. The engine mounts plugin-local paths under `/api/v{major}/plugins/{pluginId}` where major comes from positive SemVer `info.version`. The plugin contract uses `servers: [{"url":"/"}]` for relative paths; the discovery renderer substitutes the actual mount. Per-operation `x-local-api-scope` names exactly one manifest scope. Document discovery requires its own engine scope. Omit contract security overrides; the engine supplies the effective bearer scheme and scope metadata.
+
+v1 supports GET, POST, PUT, PATCH and DELETE, explicit numeric response codes from 200 through 599 (excluding redirects), JSON bodies and empty responses. GET has no request body. Each operation has a unique, stable `operationId`. Request and response content, when present, is exactly `application/json` with a schema. A required request body must be present. Each declared response either has a required JSON body or no body; 204 and 205 have no body. No header forwarding, callbacks, webhooks, arbitrary response headers or proxying in this profile. Engine-generated errors and SSE are documented by the engine.
+
+Paths use lower-case ASCII literals with digits, hyphens and underscores, or a full segment `{parameter}`. Reject overlapping templates for the same method, even if a literal might have won precedence. Split the raw path on slashes before decoding once. Reject malformed escapes, encoded separators, dot segments, empty segments and backslashes; reject ambiguity before lookup. For each template variable require an OpenAPI path parameter with `required: true`. Query parameters have unique names, may be required and have no defaults. Parameter schemas are strings only. Decode query using form conventions including plus-as-space; reject duplicates, unknown parameters and invalid UTF-8. Send the resulting maps to the worker. Reserve framework handling of HEAD and OPTIONS; neither dispatches to plugins.
+
+Use embedded schema objects and local JSON Pointer references within the same document. No network resolution, external IDs or dynamic references. `format` is annotation-only in v1. Reject invalid or unsupported features at installation. Bound schema complexity, validation time and output size. The engine validates untrusted input and plugin output against precompiled schemas.
+
+`x-local-api-events` is an object keyed by versioned topic names (e.g. `counter.changed.v1`). Each entry contains `scope` and a JSON `schema`; the public topic address is `{pluginId}/{topic}`. Topic payload compatibility is independent of route versioning.
+
+Adding endpoints or topics is compatible. Existing consumers must continue working with any minor or patch update; widening allowed inputs is generally safe, tightening input constraints or introducing new required input fields is breaking. Output changes must respect already published client assumptions and schemas, including closed objects and enums. Use new HTTP majors or event topic majors for breaking changes. v1 activates one contract per plugin ID; upgrading HTTP major requires explicit operator approval and client migration. Use compatibility fixtures and manual semantic review where schema diffing is inconclusive.
+
+## SDK design
+
+Publish independent components for wire types and codec, transport interface and platform bindings, a session runner with cancellation and bounded queues, and a packaging/contract lint CLI. Keep wire types runtime-neutral; Rust reference types use Serde, an optional Tokio runtime and explicit operation/topic registries. A handler receives decoded input and a deadline context and returns a declared result; an event publisher checks topic declaration before enqueue. Generated types are opt-in adapters over handwritten handlers. The Rust SDK can be versioned and consumed through pinned private Git revisions or a private registry while non-Rust users implement the published framing and conformance vectors. Maintain a reference plugin, cross-language golden vectors and an engine-independent loopback harness that exercises malformed frames, cancellation, limits and handshake transitions. Keep Thunderbird dependencies in its own repository.
+
+Sources: [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1), [JSON Schema 2020-12](https://json-schema.org/draft/2020-12).

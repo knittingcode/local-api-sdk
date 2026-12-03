@@ -1,0 +1,59 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Counter",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/value": {
+      "get": {
+        "operationId": "readCounter",
+        "x-local-api-scope": "counter.read",
+        "responses": {
+          "200": {
+            "description": "Current counter value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Counter"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Counter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    }
+  },
+  "x-local-api-events": {
+    "counter.changed.v1": {
+      "scope": "counter.events",
+      "schema": {
+        "$ref": "#/components/schemas/Counter"
+      }
+    }
+  }
+}

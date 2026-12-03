@@ -1,0 +1,17 @@
+{
+  "manifestVersion": 1,
+  "pluginId": "com.example.counter",
+  "release": "0.1.0",
+  "wireVersions": [
+    "1.0"
+  ],
+  "executable": "bin/counter",
+  "contract": {
+    "path": "openapi.json",
+    "sha256": "756ed07fbad895637b7834ac6b88763b0571c3cbde35fec3275f184a4a65b432"
+  },
+  "permissions": {
+    "counter.read": "Read the counter value",
+    "counter.events": "Receive counter changes"
+  }
+}
