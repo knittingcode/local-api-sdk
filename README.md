@@ -1,6 +1,6 @@
 # Local API SDK
 
-This repository owns the language-independent plugin interface and the future reference SDK.
+This repository owns the language-independent plugin interface and the Python reference SDK.
 
 - [Protocol draft](docs/protocol.md)
 - [Contract profile and SDK design](docs/contracts.md)
@@ -36,3 +36,26 @@ python3 -m venv .venv
 
 Tests launch the built executable with a real inherited socket pair and a test
 supervisor. They exercise the protocol and the example independently of HTTP.
+
+
+## Install and develop
+
+Use Python 3.11 or later on Linux and install into a virtual environment with
+`.venv/bin/python -m pip install .`. The library runs inside the supervised
+worker process and needs no service configuration or bearer credentials. The
+example [plugin manifest](examples/example/plugin.json) lists the capabilities
+the host must approve. Uninstall with `.venv/bin/python -m pip uninstall
+local-api-sdk`. Independently bundled workers have their own SDK copy.
+
+The [Local API engine](https://github.com/knittingcode/local-api) supervises
+workers. The [Thunderbird plugin](https://github.com/knittingcode/local-api-plugin-thunderbird)
+vendors the SDK into its worker bundle. SDK 0.1.0 implements wire 1.0 for engine
+0.1.0. Update the checked-in dependency pins after validating compatibility.
+
+CI installs the library, compiles Python sources, validates schemas and wire
+behavior, and builds and exercises the example worker. Before a manual SDK
+release, run the suite, update the version and changelog, and run integration
+against the engine. A worker launched directly lacks the supervised socket.
+For admission problems, check the plugin diagnostics and the declared wire
+version, permissions and contract digest. See [Contributing](CONTRIBUTING.md)
+and [Security](SECURITY.md).
